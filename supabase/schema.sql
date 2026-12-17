@@ -25,6 +25,16 @@ create table if not exists public.ideas (
 create index if not exists ideas_created_at_idx on public.ideas (created_at desc);
 
 -- ---------------------------------------------------------------------
+-- Table privileges for the Data API roles
+-- Newer Supabase projects don't automatically grant access on new tables,
+-- which causes "permission denied for table ideas" (SQLSTATE 42501).
+-- GRANT decides whether a role may touch the table at all; the RLS
+-- policies below then decide which rows it can see or change.
+-- ---------------------------------------------------------------------
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table public.ideas to anon, authenticated;
+
+-- ---------------------------------------------------------------------
 -- Row Level Security
 -- ---------------------------------------------------------------------
 alter table public.ideas enable row level security;
