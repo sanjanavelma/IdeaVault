@@ -2,6 +2,6 @@
 (function () {
   var saved = null;
   try { saved = localStorage.getItem("ideavault.theme"); } catch (e) { /* storage blocked */ }
-  var prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
-  document.documentElement.setAttribute("data-theme", saved || (prefersLight ? "light" : "dark"));
+  // The pinboard look is designed light-first; dark ("cozy night") is opt-in via the toggle.
+  document.documentElement.setAttribute("data-theme", saved === "dark" ? "dark" : "light");
 })();

@@ -286,11 +286,35 @@
     $("#statDone").textContent = state.ideas.length - active.length;
   }
 
+  /**
+   * Pinboard masonry: the list is a CSS grid with tiny rows (grid-auto-rows),
+   * and each pin spans as many rows as its height needs. Unlike CSS columns,
+   * this keeps the sort order reading left → right.
+   */
+  function layoutMasonry() {
+    const list = $("#ideaList");
+    const styles = getComputedStyle(list);
+    const rowH = parseFloat(styles.gridAutoRows) || 6;
+    const rowGap = parseFloat(styles.rowGap) || 0;
+    list.querySelectorAll(".idea").forEach((pin) => {
+      const cs = getComputedStyle(pin);
+      const h = pin.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom);
+      pin.style.gridRowEnd = "span " + Math.max(1, Math.ceil((h + rowGap) / (rowH + rowGap)));
+    });
+  }
+
+  let masonryFrame = 0;
+  function scheduleMasonry() {
+    cancelAnimationFrame(masonryFrame);
+    masonryFrame = requestAnimationFrame(layoutMasonry);
+  }
+
   function render() {
     const list = visibleIdeas();
     $("#ideaList").innerHTML = list.map(ideaHtml).join("");
     $("#emptyState").hidden = list.length > 0;
     renderStats();
+    layoutMasonry();
   }
 
   function renderMode(note) {
@@ -595,6 +619,10 @@
     });
 
     $("#themeToggle").addEventListener("click", toggleTheme);
+
+    // Re-flow the pinboard when the width changes or web fonts finish loading.
+    window.addEventListener("resize", scheduleMasonry);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleMasonry);
 
     // Keyboard shortcut: "/" focuses search, "n" focuses the title field.
     document.addEventListener("keydown", (e) => {
