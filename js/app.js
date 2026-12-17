@@ -19,14 +19,14 @@
   // Scoring model
   // ---------------------------------------------------------------------------
   const URGENCY = {
-    do_now: { weight: 30, label: "Do Now", icon: "🔥" },
-    weekend: { weight: 20, label: "Weekend", icon: "🛠️" },
-    someday: { weight: 10, label: "Someday", icon: "🌙" }
+    do_now: { weight: 30, label: "Do now" },
+    weekend: { weight: 20, label: "Weekend" },
+    someday: { weight: 10, label: "Someday" }
   };
   const EFFORT = {
-    quick: { bonus: 10, rank: 0, label: "Quick Win", icon: "⚡" },
-    medium: { bonus: 5, rank: 1, label: "Medium", icon: "⏳" },
-    big: { bonus: 0, rank: 2, label: "Big Project", icon: "🏔️" }
+    quick: { bonus: 10, rank: 0, label: "Quick win" },
+    medium: { bonus: 5, rank: 1, label: "Medium" },
+    big: { bonus: 0, rank: 2, label: "Big project" }
   };
 
   /** Priority = urgency weight + coolness × 4 + effort bonus (range 14–60). */
@@ -245,34 +245,39 @@
   // ---------------------------------------------------------------------------
   // Rendering
   // ---------------------------------------------------------------------------
+  /** Five little flowers, `level` of them in bloom. */
+  function bloomsHtml(level) {
+    let out = "";
+    for (let n = 1; n <= 5; n++) out += '<span class="bloom' + (n <= level ? " lit" : "") + '"></span>';
+    return out;
+  }
+
   function ideaHtml(idea) {
     const u = URGENCY[idea.urgency];
     const e = EFFORT[idea.effort];
     const classes = ["idea", "tier-" + idea.urgency];
     if (idea.done) classes.push("is-done");
     if (idea.id === state.pickedId) classes.push("picked");
+    const added = "Added " + timeAgo(idea.created_at) + " (" + new Date(idea.created_at).toLocaleString() + ")";
 
     return (
       '<li class="' + classes.join(" ") + '" data-id="' + idea.id + '">' +
-        '<input class="done-toggle" type="checkbox" data-action="toggle" ' + (idea.done ? "checked" : "") +
-          ' aria-label="Mark ' + escapeHtml(idea.title) + ' as done">' +
-        '<div class="idea-body">' +
-          '<p class="idea-title">' + escapeHtml(idea.title) + "</p>" +
-          (idea.notes ? '<p class="idea-notes">' + escapeHtml(idea.notes) + "</p>" : "") +
-          '<div class="idea-meta">' +
-            '<span class="chip chip-tier">' + u.icon + " " + u.label + "</span>" +
-            '<span class="chip">' + e.icon + " " + e.label + "</span>" +
-            '<span class="chip chip-flames" title="Coolness ' + idea.coolness + '/5">' + "🔥".repeat(idea.coolness) + "</span>" +
-            (idea.tag ? '<span class="chip chip-tag">#' + escapeHtml(idea.tag) + "</span>" : "") +
-            '<span class="chip chip-date" title="' + escapeHtml(new Date(idea.created_at).toLocaleString()) + '">' + timeAgo(idea.created_at) + "</span>" +
-          "</div>" +
-        "</div>" +
-        '<div class="idea-side">' +
+        '<div class="idea-head">' +
+          '<span class="tier-label">' + u.label + "</span>" +
+          '<span class="effort-label">' + e.label + "</span>" +
           '<span class="score" title="Priority score">' + priorityScore(idea) + "</span>" +
-          '<div class="idea-actions">' +
-            '<button type="button" data-action="edit" aria-label="Edit idea" title="Edit">✏️</button>' +
-            '<button type="button" data-action="delete" aria-label="Delete idea" title="Delete">🗑️</button>' +
-          "</div>" +
+        "</div>" +
+        '<p class="idea-title" title="' + escapeHtml(added) + '">' + escapeHtml(idea.title) + "</p>" +
+        (idea.notes ? '<p class="idea-notes">' + escapeHtml(idea.notes) + "</p>" : "") +
+        '<div class="idea-foot">' +
+          '<input class="done-toggle" type="checkbox" data-action="toggle" ' + (idea.done ? "checked" : "") +
+            ' aria-label="Mark ' + escapeHtml(idea.title) + ' as done">' +
+          '<span class="bloom-row" role="img" aria-label="Coolness ' + idea.coolness + ' of 5">' + bloomsHtml(idea.coolness) + "</span>" +
+          (idea.tag ? '<span class="tag">#' + escapeHtml(idea.tag) + "</span>" : "") +
+          '<span class="idea-actions">' +
+            '<button type="button" data-action="edit" aria-label="Edit idea" title="Edit"><span class="icon icon-edit" aria-hidden="true"></span></button>' +
+            '<button type="button" data-action="delete" aria-label="Delete idea" title="Delete"><span class="icon icon-trash" aria-hidden="true"></span></button>' +
+          "</span>" +
         "</div>" +
       "</li>"
     );
@@ -323,7 +328,7 @@
     badge.textContent = cloud ? "Cloud Synced" : "Local Mode";
     badge.className = "sync-badge " + (cloud ? "cloud" : "local");
     badge.title = cloud ? "Ideas are stored in Supabase" : "Ideas are stored in this browser (localStorage)";
-    $("#footerMode").textContent = cloud ? "☁️ Supabase sync" : "💾 localStorage";
+    $("#footerMode").textContent = cloud ? "synced with Supabase" : "saved in this browser";
     $("#appVersion").textContent = APP_VERSION;
     if (note) toast(note);
   }
@@ -350,11 +355,11 @@
     if (input) input.checked = true;
   }
 
-  /** Light up flames ≤ selected value and refresh the live score preview. */
+  /** Bloom the flowers ≤ selected value and refresh the live score preview. */
   function syncFormVisuals() {
     const data = readForm();
     const level = parseInt(data.coolness, 10) || 0;
-    $$("#flames label").forEach((label, idx) => label.classList.toggle("lit", idx < level));
+    $$("#blooms label").forEach((label, idx) => label.classList.toggle("lit", idx < level));
     $("#coolnessOut").textContent = level + " / 5";
     $("#scorePreview").textContent = priorityScore(normalizeIdea(data));
   }
@@ -362,7 +367,7 @@
   function resetForm() {
     form.reset();
     $("#editId").value = "";
-    $("#submitBtn").textContent = "➕ Add Idea";
+    $("#submitBtn").textContent = "Add idea";
     $("#cancelEditBtn").hidden = true;
     $("#title").classList.remove("invalid");
     syncFormVisuals();
@@ -376,7 +381,7 @@
     setRadio("urgency", idea.urgency);
     setRadio("coolness", idea.coolness);
     setRadio("effort", idea.effort);
-    $("#submitBtn").textContent = "💾 Save Changes";
+    $("#submitBtn").textContent = "Save changes";
     $("#cancelEditBtn").hidden = false;
     syncFormVisuals();
     form.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -389,7 +394,7 @@
     if (!titleInput.value.trim()) {
       titleInput.classList.add("invalid");
       titleInput.focus();
-      toast("Give your idea a title first ✍️");
+      toast("Give your idea a title first");
       return;
     }
     titleInput.classList.remove("invalid");
@@ -408,12 +413,12 @@
         };
         const saved = await state.store.update(editId, patch);
         state.ideas = state.ideas.map((i) => (i.id === editId ? saved : i));
-        toast("Idea updated ✨");
+        toast("Idea updated");
       } else {
         const idea = normalizeIdea(readForm());
         const saved = await state.store.create(idea);
         state.ideas.push(saved);
-        toast("Captured! Score: " + priorityScore(saved) + " 🚀");
+        toast("Saved, with a score of " + priorityScore(saved));
       }
       resetForm();
       render();
@@ -440,7 +445,7 @@
         case "toggle": {
           const saved = await state.store.update(idea.id, { done: !idea.done });
           state.ideas = state.ideas.map((i) => (i.id === idea.id ? saved : i));
-          if (saved.done) toast("Nice! One less thing rattling around 🎯");
+          if (saved.done) toast("Nice, one less thing on your mind");
           break;
         }
         case "edit":
@@ -451,7 +456,7 @@
           await state.store.remove(idea.id);
           state.ideas = state.ideas.filter((i) => i.id !== idea.id);
           if ($("#editId").value === idea.id) resetForm();
-          toast("Idea deleted 🗑️");
+          toast("Idea deleted");
           break;
       }
       render();
@@ -467,11 +472,11 @@
   // ---------------------------------------------------------------------------
   function burstConfetti(el) {
     const rect = el.getBoundingClientRect();
-    const emojis = ["🎉", "✨", "💡", "🔥", "⭐"];
+    const colors = ["var(--now)", "var(--weekend)", "var(--someday)", "var(--accent)", "var(--primary)"];
     for (let n = 0; n < 14; n++) {
       const c = document.createElement("span");
-      c.className = "confetti";
-      c.textContent = emojis[n % emojis.length];
+      c.className = "petal";
+      c.style.background = colors[n % colors.length];
       c.style.left = rect.left + rect.width / 2 + "px";
       c.style.top = rect.top + rect.height / 2 + "px";
       const angle = (Math.PI * 2 * n) / 14;
@@ -486,7 +491,7 @@
   function pickRandom() {
     const active = state.ideas.filter((i) => !i.done);
     if (!active.length) {
-      toast("No active ideas to pick from. Add one! 💭");
+      toast("No open ideas to pick from yet");
       return;
     }
     const pick = active[Math.floor(Math.random() * active.length)];
@@ -505,7 +510,7 @@
       el.scrollIntoView({ behavior: "smooth", block: "center" });
       setTimeout(() => burstConfetti(el), 250);
     }
-    toast("🎲 Go do: " + pick.title);
+    toast("How about: " + pick.title);
 
     // Remove the highlight after a while so it stays subtle.
     setTimeout(() => {
@@ -547,7 +552,7 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    toast("Exported " + state.ideas.length + " ideas 📦");
+    toast("Exported " + state.ideas.length + " ideas");
   }
 
   async function importJson(file) {
@@ -562,7 +567,7 @@
       await state.store.importMany(incoming);
       state.ideas = await state.store.list();
       render();
-      toast("Imported " + incoming.length + " ideas ✅");
+      toast("Imported " + incoming.length + " ideas");
     } catch (err) {
       console.error(err);
       toast("Import failed: " + err.message);
@@ -574,7 +579,6 @@
   // ---------------------------------------------------------------------------
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
-    $("#themeToggle").textContent = theme === "dark" ? "☀️" : "🌙";
     $("#themeToggle").setAttribute("aria-label", "Switch to " + (theme === "dark" ? "light" : "dark") + " mode");
   }
 

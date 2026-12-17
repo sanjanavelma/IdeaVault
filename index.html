@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="IdeaVault: a fast brain-dump and idea prioritizer.">
     <title>IdeaVault: Brain-dump &amp; Idea Prioritizer</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%A1%3C/text%3E%3C/svg%3E">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%23f4a7b9'%3E%3Cellipse cx='10' cy='11' rx='7' ry='6' transform='rotate(-25 10 11)'/%3E%3Cellipse cx='22' cy='11' rx='7' ry='6' transform='rotate(25 22 11)'/%3E%3C/g%3E%3Cg fill='%23c3b1f0'%3E%3Cellipse cx='11' cy='21' rx='5' ry='4.5' transform='rotate(25 11 21)'/%3E%3Cellipse cx='21' cy='21' rx='5' ry='4.5' transform='rotate(-25 21 21)'/%3E%3C/g%3E%3Crect x='15' y='8' width='2' height='17' rx='1' fill='%234a3d55'/%3E%3C/svg%3E">
     <meta name="theme-color" content="#fbf6ef">
 
     <!-- Fonts: Fredoka (headings), Nunito (body), Caveat (handwritten notes) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Fredoka:wght@500;600&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
     <link rel="stylesheet" href="css/styles.css">
 
     <!-- Apply the saved theme before first paint to avoid a flash. -->
@@ -23,22 +23,37 @@
     <!-- ============ Header ============ -->
     <header class="app-header">
       <div class="brand">
-        <span class="brand-logo" aria-hidden="true">💡</span>
+        <!-- Butterfly logo -->
+        <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true">
+          <g class="wing-top">
+            <ellipse cx="10" cy="11" rx="7" ry="6" transform="rotate(-25 10 11)"/>
+            <ellipse cx="22" cy="11" rx="7" ry="6" transform="rotate(25 22 11)"/>
+          </g>
+          <g class="wing-bottom">
+            <ellipse cx="11" cy="21" rx="5" ry="4.5" transform="rotate(25 11 21)"/>
+            <ellipse cx="21" cy="21" rx="5" ry="4.5" transform="rotate(-25 21 21)"/>
+          </g>
+          <rect class="body" x="15" y="8" width="2" height="17" rx="1"/>
+          <path class="antennae" d="M16 9 Q14 5 12 4 M16 9 Q18 5 20 4" fill="none" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
         <div>
           <h1>IdeaVault</h1>
-          <p class="tagline">Dump it. Score it. Do the good stuff first.</p>
+          <p class="tagline">dump it, score it, do the good stuff first</p>
         </div>
       </div>
       <div class="header-actions">
         <span id="syncBadge" class="sync-badge" title="Storage mode">Connecting…</span>
-        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark / light mode">🌙</button>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark / light mode">
+          <span class="icon icon-moon" aria-hidden="true"></span>
+          <span class="icon icon-sun" aria-hidden="true"></span>
+        </button>
       </div>
     </header>
 
     <!-- ============ Stats ============ -->
     <section class="stats" aria-label="Summary">
-      <div class="stat"><span class="stat-num" id="statTotal">0</span><span class="stat-label">Total Ideas</span></div>
-      <div class="stat stat-now"><span class="stat-num" id="statNow">0</span><span class="stat-label">Do Now</span></div>
+      <div class="stat"><span class="stat-num" id="statTotal">0</span><span class="stat-label">Total ideas</span></div>
+      <div class="stat stat-now"><span class="stat-num" id="statNow">0</span><span class="stat-label">Do now</span></div>
       <div class="stat stat-weekend"><span class="stat-num" id="statWeekend">0</span><span class="stat-label">Weekend</span></div>
       <div class="stat stat-done"><span class="stat-num" id="statDone">0</span><span class="stat-label">Completed</span></div>
     </section>
@@ -46,7 +61,7 @@
     <main class="layout">
       <!-- ============ Capture form ============ -->
       <section class="panel capture" aria-labelledby="formHeading">
-        <h2 id="formHeading">⚡ Quick Capture</h2>
+        <h2 id="formHeading">Quick capture</h2>
         <form id="ideaForm" autocomplete="off" novalidate>
           <input type="hidden" id="editId">
 
@@ -63,29 +78,29 @@
           <fieldset class="field">
             <legend>Urgency</legend>
             <div class="segmented">
-              <label class="seg seg-now"><input type="radio" name="urgency" value="do_now"><span>🔥 Do Now</span></label>
-              <label class="seg seg-weekend"><input type="radio" name="urgency" value="weekend" checked><span>🛠️ Weekend</span></label>
-              <label class="seg seg-someday"><input type="radio" name="urgency" value="someday"><span>🌙 Someday</span></label>
+              <label class="seg seg-now"><input type="radio" name="urgency" value="do_now"><span>Do now</span></label>
+              <label class="seg seg-weekend"><input type="radio" name="urgency" value="weekend" checked><span>Weekend</span></label>
+              <label class="seg seg-someday"><input type="radio" name="urgency" value="someday"><span>Someday</span></label>
             </div>
           </fieldset>
 
           <fieldset class="field">
             <legend>Coolness <output id="coolnessOut" class="muted">3 / 5</output></legend>
-            <div class="flames" id="flames">
-              <label><input type="radio" name="coolness" value="1" aria-label="Coolness 1 of 5"><span aria-hidden="true">🔥</span></label>
-              <label><input type="radio" name="coolness" value="2" aria-label="Coolness 2 of 5"><span aria-hidden="true">🔥</span></label>
-              <label><input type="radio" name="coolness" value="3" checked aria-label="Coolness 3 of 5"><span aria-hidden="true">🔥</span></label>
-              <label><input type="radio" name="coolness" value="4" aria-label="Coolness 4 of 5"><span aria-hidden="true">🔥</span></label>
-              <label><input type="radio" name="coolness" value="5" aria-label="Coolness 5 of 5"><span aria-hidden="true">🔥</span></label>
+            <div class="blooms" id="blooms">
+              <label><input type="radio" name="coolness" value="1" aria-label="Coolness 1 of 5"><span class="bloom" aria-hidden="true"></span></label>
+              <label><input type="radio" name="coolness" value="2" aria-label="Coolness 2 of 5"><span class="bloom" aria-hidden="true"></span></label>
+              <label><input type="radio" name="coolness" value="3" checked aria-label="Coolness 3 of 5"><span class="bloom" aria-hidden="true"></span></label>
+              <label><input type="radio" name="coolness" value="4" aria-label="Coolness 4 of 5"><span class="bloom" aria-hidden="true"></span></label>
+              <label><input type="radio" name="coolness" value="5" aria-label="Coolness 5 of 5"><span class="bloom" aria-hidden="true"></span></label>
             </div>
           </fieldset>
 
           <fieldset class="field">
             <legend>Effort</legend>
             <div class="segmented">
-              <label class="seg"><input type="radio" name="effort" value="quick"><span>⚡ Quick Win <small>&lt; 1 hr</small></span></label>
-              <label class="seg"><input type="radio" name="effort" value="medium" checked><span>⏳ Medium <small>few hrs</small></span></label>
-              <label class="seg"><input type="radio" name="effort" value="big"><span>🏔️ Big Project</span></label>
+              <label class="seg"><input type="radio" name="effort" value="quick"><span>Quick win <small>&lt; 1 hr</small></span></label>
+              <label class="seg"><input type="radio" name="effort" value="medium" checked><span>Medium <small>few hrs</small></span></label>
+              <label class="seg"><input type="radio" name="effort" value="big"><span>Big project <small>days</small></span></label>
             </div>
           </fieldset>
 
@@ -100,10 +115,10 @@
             </datalist>
           </label>
 
-          <p class="score-preview">Priority score: <strong id="scorePreview">0</strong></p>
+          <p class="score-preview">Priority score <strong id="scorePreview">0</strong></p>
 
           <div class="form-actions">
-            <button id="submitBtn" class="btn btn-primary" type="submit">➕ Add Idea</button>
+            <button id="submitBtn" class="btn btn-primary" type="submit">Add idea</button>
             <button id="cancelEditBtn" class="btn btn-ghost" type="button" hidden>Cancel</button>
           </div>
         </form>
@@ -114,33 +129,33 @@
         <h2 id="boardHeading" class="visually-hidden">Your ideas</h2>
 
         <div class="toolbar">
-          <input id="search" class="search" type="search" placeholder="🔍 Search ideas, notes, tags…" aria-label="Search ideas">
+          <input id="search" class="search" type="search" placeholder="Search ideas, notes, tags…" aria-label="Search ideas">
           <select id="sortSelect" aria-label="Sort ideas">
-            <option value="smart">Smart Priority (High → Low)</option>
-            <option value="coolest">Coolest First</option>
-            <option value="quickest">Quickest Wins First</option>
-            <option value="newest">Newest First</option>
+            <option value="smart">Smart priority (high → low)</option>
+            <option value="coolest">Coolest first</option>
+            <option value="quickest">Quickest wins first</option>
+            <option value="newest">Newest first</option>
           </select>
         </div>
 
         <div class="toolbar toolbar-secondary">
           <div class="pills" role="group" aria-label="Filter ideas">
             <button class="pill active" type="button" data-filter="all">All</button>
-            <button class="pill pill-now" type="button" data-filter="do_now">Do Now</button>
+            <button class="pill pill-now" type="button" data-filter="do_now">Do now</button>
             <button class="pill pill-weekend" type="button" data-filter="weekend">Weekend</button>
-            <button class="pill pill-someday" type="button" data-filter="someday">Cool / Someday</button>
+            <button class="pill pill-someday" type="button" data-filter="someday">Someday</button>
             <button class="pill pill-done" type="button" data-filter="done">Done</button>
           </div>
           <div class="tool-buttons">
-            <button id="randomBtn" class="btn btn-accent" type="button">🎲 Pick a Random Idea</button>
-            <button id="exportBtn" class="btn btn-ghost" type="button" title="Download a JSON backup">⬇️ Export</button>
-            <button id="importBtn" class="btn btn-ghost" type="button" title="Restore from a JSON backup">⬆️ Import</button>
+            <button id="randomBtn" class="btn btn-accent" type="button">Surprise me</button>
+            <button id="exportBtn" class="btn btn-ghost" type="button" title="Download a JSON backup">Export</button>
+            <button id="importBtn" class="btn btn-ghost" type="button" title="Restore from a JSON backup">Import</button>
             <input id="importFile" type="file" accept="application/json,.json" hidden>
           </div>
         </div>
 
         <ul id="ideaList" class="idea-list" aria-live="polite"></ul>
-        <p id="emptyState" class="empty" hidden>No ideas here yet. Your brain is suspiciously quiet. 🧠</p>
+        <p id="emptyState" class="empty" hidden>Nothing here yet. Plant your first idea.</p>
       </section>
     </main>
 
