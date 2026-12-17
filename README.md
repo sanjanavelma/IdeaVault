@@ -15,17 +15,17 @@ supabase/schema.sql      Table + RLS policies
 ## 1. Priority Score
 
 ```
-score = urgency weight + coolness × 4 + effort bonus
+score = urgency weight + coolness × 6 + effort bonus
 ```
 
 | Urgency | Weight | | Effort | Bonus |
 |---|---|---|---|---|
-| Do Now | 30 | | Quick Win (< 1 hr) | +10 |
-| Weekend | 20 | | Medium (few hrs) | +5 |
-| Cool / Someday | 10 | | Big Project | +0 |
+| Do now | 50 | | Quick win (< 1 hr) | +20 |
+| Weekend | 30 | | Medium (few hrs) | +10 |
+| Someday | 15 | | Big project | +0 |
 
-Coolness is 1–5 🔥, so scores range from **14** (someday, 1 flame, big) to **60** (do now, 5 flames, quick).
-Example: *Weekend + 4 flames + Quick Win* = 20 + 16 + 10 = **46**. Done ideas always sink to the bottom.
+Coolness is 1–5 flowers (6–30 points), so scores run on a 0–100 scale: from **21** (someday, 1 flower, big project) up to **100** (do now, 5 flowers, quick win). Urgency is worth up to 50 points, coolness up to 30 and effort up to 20.
+Example: *Weekend + 4 flowers + Quick win* = 30 + 24 + 20 = **74**. Done ideas always sink to the bottom.
 
 ## 2. Supabase setup (free)
 

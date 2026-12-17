@@ -19,21 +19,26 @@
   // Scoring model
   // ---------------------------------------------------------------------------
   const URGENCY = {
-    do_now: { weight: 30, label: "Do now" },
-    weekend: { weight: 20, label: "Weekend" },
-    someday: { weight: 10, label: "Someday" }
+    do_now: { weight: 50, label: "Do now" },
+    weekend: { weight: 30, label: "Weekend" },
+    someday: { weight: 15, label: "Someday" }
   };
   const EFFORT = {
-    quick: { bonus: 10, rank: 0, label: "Quick win" },
-    medium: { bonus: 5, rank: 1, label: "Medium" },
+    quick: { bonus: 20, rank: 0, label: "Quick win" },
+    medium: { bonus: 10, rank: 1, label: "Medium" },
     big: { bonus: 0, rank: 2, label: "Big project" }
   };
 
-  /** Priority = urgency weight + coolness × 4 + effort bonus (range 14–60). */
+  const COOLNESS_POINTS = 6; // per flower, so 1–5 flowers = 6–30 points
+
+  /**
+   * Priority = urgency weight + coolness × 6 + effort bonus.
+   * Max 50 + 30 + 20 = 100 (do now, 5 flowers, quick win); min 15 + 6 + 0 = 21.
+   */
   function priorityScore(idea) {
     const u = URGENCY[idea.urgency] ? URGENCY[idea.urgency].weight : 0;
     const e = EFFORT[idea.effort] ? EFFORT[idea.effort].bonus : 0;
-    return u + (Number(idea.coolness) || 0) * 4 + e;
+    return u + (Number(idea.coolness) || 0) * COOLNESS_POINTS + e;
   }
 
   // ---------------------------------------------------------------------------
