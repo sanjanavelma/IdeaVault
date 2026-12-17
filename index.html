@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="IdeaVault: a fast brain-dump and idea prioritizer.">
+    <title>IdeaVault: Brain-dump &amp; Idea Prioritizer</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%A1%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Apply the saved theme before first paint to avoid a flash. -->
+    <script src="js/theme-boot.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#ideaList">Skip to ideas</a>
+
+    <!-- ============ Header ============ -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-logo" aria-hidden="true">💡</span>
+        <div>
+          <h1>IdeaVault</h1>
+          <p class="tagline">Dump it. Score it. Do the good stuff first.</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="syncBadge" class="sync-badge" title="Storage mode">Connecting…</span>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark / light mode">🌙</button>
+      </div>
+    </header>
+
+    <!-- ============ Stats ============ -->
+    <section class="stats" aria-label="Summary">
+      <div class="stat"><span class="stat-num" id="statTotal">0</span><span class="stat-label">Total Ideas</span></div>
+      <div class="stat stat-now"><span class="stat-num" id="statNow">0</span><span class="stat-label">Do Now</span></div>
+      <div class="stat stat-weekend"><span class="stat-num" id="statWeekend">0</span><span class="stat-label">Weekend</span></div>
+      <div class="stat stat-done"><span class="stat-num" id="statDone">0</span><span class="stat-label">Completed</span></div>
+    </section>
+
+    <main class="layout">
+      <!-- ============ Capture form ============ -->
+      <section class="panel capture" aria-labelledby="formHeading">
+        <h2 id="formHeading">⚡ Quick Capture</h2>
+        <form id="ideaForm" autocomplete="off" novalidate>
+          <input type="hidden" id="editId">
+
+          <label class="field">
+            <span>Idea <em aria-hidden="true">*</em></span>
+            <input id="title" name="title" type="text" maxlength="200" required placeholder="Build a tiny CLI that roasts my commits">
+          </label>
+
+          <label class="field">
+            <span>Note <small>(optional)</small></span>
+            <textarea id="notes" name="notes" rows="2" maxlength="1000" placeholder="Why it's cool, first step, links…"></textarea>
+          </label>
+
+          <fieldset class="field">
+            <legend>Urgency</legend>
+            <div class="segmented">
+              <label class="seg seg-now"><input type="radio" name="urgency" value="do_now"><span>🔥 Do Now</span></label>
+              <label class="seg seg-weekend"><input type="radio" name="urgency" value="weekend" checked><span>🛠️ Weekend</span></label>
+              <label class="seg seg-someday"><input type="radio" name="urgency" value="someday"><span>🌙 Someday</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend>Coolness <output id="coolnessOut" class="muted">3 / 5</output></legend>
+            <div class="flames" id="flames">
+              <label><input type="radio" name="coolness" value="1" aria-label="Coolness 1 of 5"><span aria-hidden="true">🔥</span></label>
+              <label><input type="radio" name="coolness" value="2" aria-label="Coolness 2 of 5"><span aria-hidden="true">🔥</span></label>
+              <label><input type="radio" name="coolness" value="3" checked aria-label="Coolness 3 of 5"><span aria-hidden="true">🔥</span></label>
+              <label><input type="radio" name="coolness" value="4" aria-label="Coolness 4 of 5"><span aria-hidden="true">🔥</span></label>
+              <label><input type="radio" name="coolness" value="5" aria-label="Coolness 5 of 5"><span aria-hidden="true">🔥</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend>Effort</legend>
+            <div class="segmented">
+              <label class="seg"><input type="radio" name="effort" value="quick"><span>⚡ Quick Win <small>&lt; 1 hr</small></span></label>
+              <label class="seg"><input type="radio" name="effort" value="medium" checked><span>⏳ Medium <small>few hrs</small></span></label>
+              <label class="seg"><input type="radio" name="effort" value="big"><span>🏔️ Big Project</span></label>
+            </div>
+          </fieldset>
+
+          <label class="field">
+            <span>Tag <small>(optional)</small></span>
+            <input id="tag" name="tag" type="text" maxlength="30" list="tagSuggestions" placeholder="coding, fun, life, learning…">
+            <datalist id="tagSuggestions">
+              <option value="coding"></option>
+              <option value="fun"></option>
+              <option value="life"></option>
+              <option value="learning"></option>
+            </datalist>
+          </label>
+
+          <p class="score-preview">Priority score: <strong id="scorePreview">0</strong></p>
+
+          <div class="form-actions">
+            <button id="submitBtn" class="btn btn-primary" type="submit">➕ Add Idea</button>
+            <button id="cancelEditBtn" class="btn btn-ghost" type="button" hidden>Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ============ Idea list ============ -->
+      <section class="panel board" aria-labelledby="boardHeading">
+        <h2 id="boardHeading" class="visually-hidden">Your ideas</h2>
+
+        <div class="toolbar">
+          <input id="search" class="search" type="search" placeholder="🔍 Search ideas, notes, tags…" aria-label="Search ideas">
+          <select id="sortSelect" aria-label="Sort ideas">
+            <option value="smart">Smart Priority (High → Low)</option>
+            <option value="coolest">Coolest First</option>
+            <option value="quickest">Quickest Wins First</option>
+            <option value="newest">Newest First</option>
+          </select>
+        </div>
+
+        <div class="toolbar toolbar-secondary">
+          <div class="pills" role="group" aria-label="Filter ideas">
+            <button class="pill active" type="button" data-filter="all">All</button>
+            <button class="pill pill-now" type="button" data-filter="do_now">Do Now</button>
+            <button class="pill pill-weekend" type="button" data-filter="weekend">Weekend</button>
+            <button class="pill pill-someday" type="button" data-filter="someday">Cool / Someday</button>
+            <button class="pill pill-done" type="button" data-filter="done">Done</button>
+          </div>
+          <div class="tool-buttons">
+            <button id="randomBtn" class="btn btn-accent" type="button">🎲 Pick a Random Idea</button>
+            <button id="exportBtn" class="btn btn-ghost" type="button" title="Download a JSON backup">⬇️ Export</button>
+            <button id="importBtn" class="btn btn-ghost" type="button" title="Restore from a JSON backup">⬆️ Import</button>
+            <input id="importFile" type="file" accept="application/json,.json" hidden>
+          </div>
+        </div>
+
+        <ul id="ideaList" class="idea-list" aria-live="polite"></ul>
+        <p id="emptyState" class="empty" hidden>No ideas here yet. Your brain is suspiciously quiet. 🧠</p>
+      </section>
+    </main>
+
+    <!-- ============ Footer ============ -->
+    <footer class="app-footer">
+      <span>IdeaVault <strong id="appVersion">v2.0.0</strong></span>
+      <span aria-hidden="true">·</span>
+      <span id="footerMode">Starting…</span>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Supabase JS v2 (UMD build exposes window.supabase) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Runtime config: generated by CI, or copied from config.example.js locally.
+         If it is missing, the request simply 404s and the app runs in Local Mode. -->
+    <script src="js/config.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
